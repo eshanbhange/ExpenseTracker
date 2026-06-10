@@ -14,20 +14,40 @@ ApplicationWindow {
     color:  "#0f1120"
 
     // ── State ─────────────────────────────────────────────────────────────
-    property var  expenseList:  []
-    property real totalAmount:  0
-    property var  categoryData: []
+     property var  expenseList:  []
+     property real totalAmount:  0
+     property real monthlyBudget: 10000
+     property bool budgetDialogOpen: false
+     property var  categoryData: []
+ 
+     property int transactionCount: 0
+     property string topCategory: "None"
+     property real averageExpense: 0
 
     // ── Load/refresh data from backend ───────────────────────────────────
     function refreshAll() {
-        var rawExpenses = expenseManager.getExpenses()
-        expenseList = JSON.parse(rawExpenses)
+    var rawExpenses = expenseManager.getExpenses()
+    expenseList = JSON.parse(rawExpenses)
 
-        var rawSummary  = expenseManager.getSummary()
-        var summary     = JSON.parse(rawSummary)
-        totalAmount     = summary.total
-        categoryData    = summary.categories
-    }
+    transactionCount = expenseList.length
+
+    var rawSummary  = expenseManager.getSummary()
+    var summary     = JSON.parse(rawSummary)
+
+    totalAmount     = summary.total
+    categoryData    = summary.categories
+
+    averageExpense =
+            transactionCount > 0
+            ? totalAmount / transactionCount
+            : 0
+
+    topCategory =
+            categoryData.length > 0
+            ? categoryData[0].category
+            : "None"
+}
+    
 
     // Load on startup
     Component.onCompleted: refreshAll()
@@ -157,15 +177,200 @@ ApplicationWindow {
 
             // Column 2 — Expense list  (fills remaining space)
             Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "#0f1120"
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    color: "#0f1120"
 
-                ExpenseList {
-                    anchors { fill: parent; margins: 16 }
-                    expenses: appWindow.expenseList
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 16
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 5
+            columnSpacing: 12
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 90
+                radius: 14
+                color: "#1a1d2e"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    Text {
+                        text: "💰 Total Spending"
+                        color: "#94a3b8"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        text: "₹ " + appWindow.totalAmount.toFixed(2)
+                        color: "#e2e8f0"
+                        font.pixelSize: 22
+                        font.bold: true
+                    }
                 }
             }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 90
+                radius: 14
+                color: "#1a1d2e"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    Text {
+                        text: "📄 Transactions"
+                        color: "#94a3b8"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        text: appWindow.transactionCount
+                        color: "#e2e8f0"
+                        font.pixelSize: 22
+                        font.bold: true
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 90
+                radius: 14
+                color: "#1a1d2e"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    Text {
+                        text: "🏆 Top Category"
+                        color: "#94a3b8"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        text: appWindow.topCategory
+                        color: "#e2e8f0"
+                        font.pixelSize: 18
+                        font.bold: true
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 90
+                radius: 14
+                color: "#1a1d2e"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    Text {
+                        text: "📊 Average"
+                        color: "#94a3b8"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        text: "₹ " + appWindow.averageExpense.toFixed(2)
+                        color: "#e2e8f0"
+                        font.pixelSize: 22
+                        font.bold: true
+                    }
+                }
+            }
+        }
+        
+         Rectangle {
+    Layout.fillWidth: true
+    Layout.preferredHeight: 90
+    radius: 14
+    color: "#1a1d2e"
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 4
+
+        Text {
+    text: "🎯 Budget ⚙"
+    color: "#94a3b8"
+    font.pixelSize: 12
+
+    MouseArea {
+        anchors.fill: parent
+
+        onClicked: {
+            budgetDialog.open()
+        }
+
+        cursorShape: Qt.PointingHandCursor
+    }
+}
+
+        Text {
+            text: "₹ " + appWindow.totalAmount.toFixed(0)
+                 + " / "
+                 + appWindow.monthlyBudget.toFixed(0)
+
+            color: appWindow.totalAmount > appWindow.monthlyBudget
+                   ? "#f87171"
+                   : "#22c55e"
+
+            font.pixelSize: 16
+            font.bold: true
+        }
+
+Text {
+    visible: appWindow.totalAmount >= (appWindow.monthlyBudget * 0.8)
+             && appWindow.totalAmount < appWindow.monthlyBudget
+
+    text: "⚠ Approaching Limit"
+
+    color: "#f59e0b"
+    font.pixelSize: 11
+    font.bold: true
+
+    horizontalAlignment: Text.AlignHCenter
+}
+Text {
+    visible: appWindow.totalAmount >= appWindow.monthlyBudget
+
+    text: "🚨 Budget Exceeded"
+
+    color: "#ef4444"
+    font.pixelSize: 11
+    font.bold: true
+
+    horizontalAlignment: Text.AlignHCenter
+}
+        ProgressBar {
+            width: 140
+            value: Math.min(
+                       appWindow.totalAmount /
+                       appWindow.monthlyBudget,
+                       1.0
+                   )
+        }
+    }
+}
+        ExpenseList {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            expenses: appWindow.expenseList
+        }
+    }
+}
 
             // Vertical divider
             Rectangle { width: 1; Layout.fillHeight: true; color: "#1e2235" }
@@ -183,5 +388,53 @@ ApplicationWindow {
                 }
             }
         }
+    }Dialog {
+    id: budgetDialog
+
+    modal: true
+    width: 350
+    height: 200
+
+    anchors.centerIn: Overlay.overlay
+
+    title: "Monthly Budget"
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 15
+
+        Text {
+            text: "Set Monthly Budget"
+            color: "#e2e8f0"
+            font.pixelSize: 16
+            font.bold: true
+        }
+
+        TextField {
+            id: budgetField
+            Layout.fillWidth: true
+            text: appWindow.monthlyBudget.toString()
+            placeholderText: "Enter budget"
+        }
+
+        Item {
+            Layout.fillHeight: true
+        }
+
+        Button {
+            Layout.fillWidth: true
+            text: "Save Budget"
+
+            onClicked: {
+                var value = parseFloat(budgetField.text)
+
+                if (!isNaN(value) && value > 0) {
+                    appWindow.monthlyBudget = value
+                    budgetDialog.close()
+                }
+            }
+        }
     }
+}
 }

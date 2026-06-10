@@ -40,56 +40,29 @@ Rectangle {
         anchors { fill: parent; margins: 24 }
         spacing: 16
 
-        // ── Total card ───────────────────────────────────────────────────
-        Rectangle {
-            Layout.fillWidth: true
-            height: 96
-            radius: 14
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#312e81" }
-                GradientStop { position: 1.0; color: "#4c1d95" }
-            }
 
-            ColumnLayout {
-                anchors { fill: parent; leftMargin: 20; topMargin: 12; bottomMargin: 12 }
-                spacing: 4
+Button {
+    Layout.fillWidth: true
+    text: "📥 Export CSV"
 
-                Text {
-                    text: "Total Spending"
-                    color: "#c4b5fd"
-                    font { pixelSize: 12; weight: Font.Medium }
-                }
-
-                Text {
-                    text: "₹ " + root.totalAmount.toFixed(2)
-                    color: "white"
-                    font { pixelSize: 28; weight: Font.Bold; family: "Segoe UI" }
-
-                    // Animate when value changes
-                    Behavior on text {
-                        SequentialAnimation {
-                            NumberAnimation { target: totalText; property: "opacity"; to: 0; duration: 80 }
-                            NumberAnimation { target: totalText; property: "opacity"; to: 1; duration: 150 }
-                        }
-                    }
-                    id: totalText
-                }
-            }
-
-            // Decorative circle
-            Rectangle {
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: -20 }
-                width: 90; height: 90; radius: 45
-                color: "#ffffff10"
-            }
-            Rectangle {
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 10 }
-                width: 60; height: 60; radius: 30
-                color: "#ffffff0a"
-            }
+    onClicked: {
+        if (expenseManager.exportCSV()) {
+            console.log("CSV exported")
         }
+    }
 
+    background: Rectangle {
+        radius: 10
+        color: "#6366f1"
+    }
+
+    contentItem: Text {
+        text: parent.text
+        color: "white"
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+}
         // ── Category header ──────────────────────────────────────────────
         Text {
             text: "By Category"

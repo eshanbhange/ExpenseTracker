@@ -12,6 +12,10 @@ Rectangle {
 
     // ── property: list of expense objects ────────────────────────────────
     property var expenses: []
+    property string searchText: ""
+    property string selectedCategory: "All"
+    property string sortMode: "Newest First"
+    property int editExpenseId: -1
 
     function categoryColor(cat) {
         var map = {
@@ -32,7 +36,59 @@ Rectangle {
         }
         return icons[cat] || "💡"
     }
+    function filteredExpenses() {
 
+    var result = expenses.filter(function(expense) {
+
+        var matchesSearch =
+                searchText === "" ||
+                expense.title.toLowerCase().includes(searchText.toLowerCase())
+
+        var matchesCategory =
+                selectedCategory === "All" ||
+                expense.category === selectedCategory
+
+        return matchesSearch && matchesCategory
+    })
+
+    if (sortMode === "Oldest First") {
+        result.sort(function(a,b){
+            return a.id - b.id
+        })
+    }
+
+    else if (sortMode === "Highest Amount") {
+        result.sort(function(a,b){
+            return b.amount - a.amount
+        })
+    }
+
+    else if (sortMode === "Lowest Amount") {
+        result.sort(function(a,b){
+            return a.amount - b.amount
+        })
+    }
+
+    else if (sortMode === "A-Z") {
+        result.sort(function(a,b){
+            return a.title.localeCompare(b.title)
+        })
+    }
+
+    else if (sortMode === "Z-A") {
+        result.sort(function(a,b){
+            return b.title.localeCompare(a.title)
+        })
+    }
+
+    else {
+        result.sort(function(a,b){
+            return b.id - a.id
+        })
+    }
+
+    return result
+}
     // ── layout ───────────────────────────────────────────────────────────
     ColumnLayout {
         anchors { fill: parent; margins: 24 }
@@ -54,7 +110,7 @@ Rectangle {
                 Text {
                     id: countBadge
                     anchors.centerIn: parent
-                    text: root.expenses.length + " items"
+                    text: root.filteredExpenses().length + " items"
                     color: "#94a3b8"
                     font.pixelSize: 12
                 }
@@ -63,7 +119,86 @@ Rectangle {
 
         // Divider
         Rectangle { Layout.fillWidth: true; height: 1; color: "#2d3154" }
+    TextField {
+    Layout.fillWidth: true
+    placeholderText: "🔍 Search expenses..."
+    color: "#e2e8f0"
 
+    onTextChanged: {
+        root.searchText = text
+    }
+
+    background: Rectangle {
+        color: "#252840"
+        radius: 10
+        border.color: "#2d3154"
+    }
+}
+    RowLayout {
+    Layout.fillWidth: true
+    spacing: 6
+
+    Repeater {
+        model: ["All","Food","Travel","Shopping","Bills","Entertainment","Other"]
+
+        Button {
+            text: modelData
+
+            checkable: true
+            checked: root.selectedCategory === modelData
+
+            onClicked: {
+                root.selectedCategory = modelData
+            }
+
+            background: Rectangle {
+                radius: 8
+                color: checked ? "#6366f1" : "#252840"
+            }
+
+            contentItem: Text {
+                text: parent.text
+                color: "#e2e8f0"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+}
+    RowLayout {
+    Layout.fillWidth: true
+    spacing: 10
+
+    Text {
+        text: "Sort By:"
+        color: "#94a3b8"
+        font.pixelSize: 12
+    }
+
+    ComboBox {
+        id: sortBox
+        width: 180
+
+        model: [
+            "Newest First",
+            "Oldest First",
+            "Highest Amount",
+            "Lowest Amount",
+            "A-Z",
+            "Z-A"
+        ]
+
+        onCurrentTextChanged: {
+            root.sortMode = currentText
+        }
+
+        background: Rectangle {
+            color: "#252840"
+            radius: 8
+            border.color: "#2d3154"
+        }
+    }
+}
         // List
         ListView {
             id: expenseList
@@ -71,7 +206,7 @@ Rectangle {
             Layout.fillHeight: true
             clip: true
             spacing: 8
-            model: root.expenses
+            model: root.filteredExpenses()
 
             // Smooth scroll
             ScrollBar.vertical: ScrollBar {
@@ -170,7 +305,54 @@ Rectangle {
                         font { pixelSize: 15; weight: Font.Bold }
                         horizontalAlignment: Text.AlignRight
                     }
+// Edit button
+Rectangle {
+    id: editBtn
+    width: 34
+    height: 34
+    radius: 8
+    color: editHover.containsMouse ? "#6366f1" : "#2d3154"
 
+    Behavior on color {
+        ColorAnimation { duration: 120 }
+    }
+
+    Text {
+        anchors.centerIn: parent
+        text: "✎"
+        color: "white"
+        font.pixelSize: 13
+        font.bold: true
+    }
+
+    MouseArea {
+        id: editHover
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        onClicked: {
+            editExpenseId = modelData.id
+            editTitle.text = modelData.title
+            editAmount.text = modelData.amount
+            editDate.text = modelData.date
+
+            var categories = [
+                "Food",
+                "Travel",
+                "Shopping",
+                "Bills",
+                "Entertainment",
+                "Other"
+            ]
+
+            editCategory.currentIndex =
+                categories.indexOf(modelData.category)
+
+            editPopup.open()
+        }
+    }
+}
                     // Delete button
                     Rectangle {
                         id: deleteBtn
@@ -224,5 +406,106 @@ Rectangle {
                 }
             }
         }
+    }Popup {
+    id: editPopup
+
+    modal: true
+    focus: true
+
+    width: 420
+    height: 380
+
+    anchors.centerIn: Overlay.overlay
+
+    background: Rectangle {
+        color: "#1a1d2e"
+        radius: 16
+        border.color: "#2d3154"
     }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 12
+
+        Text {
+            text: "Edit Expense"
+            color: "#e2e8f0"
+            font.pixelSize: 20
+            font.bold: true
+        }
+
+        TextField {
+            id: editTitle
+            Layout.fillWidth: true
+            placeholderText: "Title"
+        }
+
+        ComboBox {
+            id: editCategory
+            Layout.fillWidth: true
+
+            model: [
+                "Food",
+                "Travel",
+                "Shopping",
+                "Bills",
+                "Entertainment",
+                "Other"
+            ]
+        }
+
+        TextField {
+            id: editAmount
+            Layout.fillWidth: true
+            placeholderText: "Amount"
+        }
+
+        TextField {
+            id: editDate
+            Layout.fillWidth: true
+            placeholderText: "YYYY-MM-DD"
+        }
+
+        Item {
+            Layout.fillHeight: true
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Button {
+                text: "Cancel"
+
+                onClicked: {
+                    editPopup.close()
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Button {
+                text: "Save Changes"
+
+                onClicked: {
+
+                    var success =
+                            expenseManager.updateExpense(
+                                editExpenseId,
+                                editTitle.text,
+                                editCategory.currentText,
+                                editAmount.text,
+                                editDate.text
+                            )
+
+                    if (success) {
+                        editPopup.close()
+                    }
+                }
+            }
+        }
+    }
+}
 }
