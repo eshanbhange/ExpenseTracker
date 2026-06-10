@@ -1,21 +1,59 @@
-# Expense Tracker Desktop Application
+# ExpenseTracker Pro
 
-A modern desktop Expense Tracker application built using **PySide6**, **Qt/QML**, and **SQLite**.
-This project provides a clean dark-themed UI for managing daily expenses with real-time summaries and persistent local storage.
+A modern desktop Expense Tracking application built using **PySide6**, **Qt/QML**, and **SQLite**. The application provides a professional dark-themed interface for tracking daily expenses, managing budgets, analyzing spending habits, and exporting financial data.
 
 ---
 
 # Features
 
-* Add daily expenses
+## Expense Management
+
+* Add new expenses
+* Edit existing expenses
 * Delete expenses
-* Category-wise expense tracking
-* Total spending summary
-* SQLite local database storage
-* Modern responsive QML UI
-* Real-time updates using Qt signals/slots
-* Smooth animations and dark theme
-* Validation for invalid input fields
+* Real-time data updates
+* Persistent SQLite storage
+
+## Smart Expense Tracking
+
+* Search expenses instantly
+* Category-based filtering
+* Sort by:
+
+  * Newest First
+  * Oldest First
+  * Highest Amount
+  * Lowest Amount
+
+## Analytics Dashboard
+
+* Total Spending
+* Total Transactions
+* Top Spending Category
+* Average Expense
+* Category-wise Spending Distribution
+
+## Budget Management
+
+* Set Monthly Budget
+* Edit Budget Anytime
+* Budget Progress Tracking
+* Budget Warning Alerts
+* Budget Exceeded Notifications
+
+## Export Functionality
+
+* Export all expenses to CSV
+* One-click report generation
+
+## User Experience
+
+* Modern Dark Theme
+* Responsive Desktop Layout
+* Animated UI Components
+* Real-Time Dashboard Updates
+* Professional Card-Based Interface
+* Category Icons & Color Coding
 
 ---
 
@@ -23,13 +61,13 @@ This project provides a clean dark-themed UI for managing daily expenses with re
 
 ## Frontend
 
-* Qt Quick / QML
-* Qt Quick Controls
-* JavaScript inside QML
+* Qt Quick (QML)
+* Qt Quick Controls 2
+* JavaScript (inside QML)
 
 ## Backend
 
-* Python
+* Python 3
 * PySide6
 
 ## Database
@@ -38,7 +76,7 @@ This project provides a clean dark-themed UI for managing daily expenses with re
 
 ---
 
-# Categories Included
+# Categories Supported
 
 * Food
 * Travel
@@ -56,6 +94,7 @@ ExpenseTracker/
 │
 ├── main.py
 ├── expenses.db
+├── expenses_export.csv
 ├── requirements.txt
 ├── README.md
 │
@@ -74,23 +113,57 @@ ExpenseTracker/
 │
 ├── assets/
 │
+├── .gitignore
+│
 └── venv/
 ```
 
 ---
 
-# Installation & Setup
+# Screenshots
 
-## 1. Clone Repository
+## Dashboard
+
+Displays:
+
+* Total Spending
+* Transactions Count
+* Top Category
+* Average Expense
+* Budget Tracking
+
+## Expense History
+
+Displays:
+
+* Search Bar
+* Category Filters
+* Sort Dropdown
+* Edit Expense
+* Delete Expense
+
+## Analytics
+
+Displays:
+
+* Category Distribution
+* Spending Breakdown
+* CSV Export
+
+---
+
+# Installation
+
+## Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ExpenseTracker.git
+git clone https://github.com/eshanbhange/ExpenseTracker.git
 cd ExpenseTracker
 ```
 
 ---
 
-## 2. Create Virtual Environment
+## Create Virtual Environment
 
 ```bash
 python3 -m venv venv
@@ -98,17 +171,23 @@ python3 -m venv venv
 
 ---
 
-## 3. Activate Virtual Environment
+## Activate Virtual Environment
 
-### Ubuntu/Linux
+### Linux / Ubuntu
 
 ```bash
 source venv/bin/activate
 ```
 
+### Windows
+
+```bash
+venv\Scripts\activate
+```
+
 ---
 
-## 4. Install Dependencies
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -116,7 +195,7 @@ pip install -r requirements.txt
 
 ---
 
-## 5. Run Application
+## Run Application
 
 ```bash
 python main.py
@@ -128,97 +207,133 @@ python main.py
 
 The application automatically creates:
 
-* `expenses.db`
-* `expenses` table
+```text
+expenses.db
+```
 
-No manual database setup is required.
+and initializes:
 
----
+```sql
+expenses
+```
 
-# UI Components
+table automatically.
 
-## ExpenseForm.qml
-
-Handles:
-
-* Expense title
-* Category selection
-* Amount input
-* Date input
-* Validation
-
-## ExpenseList.qml
-
-Displays:
-
-* Scrollable expense history
-* Expense details
-* Delete functionality
-
-## SummaryCard.qml
-
-Shows:
-
-* Total spending
-* Category-wise summaries
-* Animated progress bars
+No manual setup required.
 
 ---
 
-# Backend Logic
+# CSV Export
 
-## database.py
-
-Responsible for:
-
-* SQLite connection
-* Database initialization
-* Table creation
-
-## expense_manager.py
-
-Handles:
-
-* Adding expenses
-* Deleting expenses
-* Fetching expense data
-* Generating summaries
-* Communicating with QML using signals/slots
-
----
-
-# Requirements
+Click:
 
 ```text
-PySide6>=6.5.0
+📥 Export CSV
+```
+
+to generate:
+
+```text
+expenses_export.csv
+```
+
+containing:
+
+* Title
+* Category
+* Amount
+* Date
+
+---
+
+# Budget Tracking
+
+Users can:
+
+* Set a monthly budget
+* Monitor spending progress
+* Receive warnings when nearing the budget
+* Get alerts when the budget is exceeded
+
+Example:
+
+```text
+₹ 8,500 / ₹ 10,000
+⚠ Approaching Limit
+```
+
+```text
+₹ 12,000 / ₹ 10,000
+🚨 Budget Exceeded
 ```
 
 ---
 
-# Screenshots
+# Current Features Overview
 
-Add screenshots of the application here.
+| Feature            | Status |
+| ------------------ | ------ |
+| Add Expense        | ✅      |
+| Edit Expense       | ✅      |
+| Delete Expense     | ✅      |
+| Search Expense     | ✅      |
+| Category Filter    | ✅      |
+| Sorting            | ✅      |
+| Dashboard Cards    | ✅      |
+| Budget Tracking    | ✅      |
+| Budget Alerts      | ✅      |
+| Category Analytics | ✅      |
+| CSV Export         | ✅      |
+| SQLite Storage     | ✅      |
+| Dark Theme UI      | ✅      |
 
 ---
 
-# Future Improvements
+# Future Roadmap
 
-* Monthly analytics
-* Charts and graphs
-* Export to CSV/PDF
-* Budget goals
-* Notifications/reminders
-* User authentication
-* Cloud sync
+## Analytics
+
+* Monthly Spending Charts
+* Interactive Graphs
+* Expense Trends
+
+## Reporting
+
+* PDF Export
+* Excel Export
+* Monthly Reports
+
+## Productivity
+
+* Recurring Expenses
+* Notifications
+* Spending Insights
+
+## Enterprise Features
+
+* Multi-user Accounts
+* Authentication
+* Cloud Synchronization
+* Online Backup
 
 ---
 
 # Author
 
-Eshan Bhange
+**Eshan Bhange**
+
+Cybersecurity Student | Web Developer | Software Developer
+
+Interested in:
+
+* Cyber Security
+* Cloud Security
+* Desktop Application Development
+* Full Stack Development
 
 ---
 
 # License
 
-This project is open-source and available under the MIT License.
+This project is licensed under the MIT License.
+
